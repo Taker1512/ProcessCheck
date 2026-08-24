@@ -97,10 +97,22 @@ def score_einordnung(score: int) -> str:
 
 HAEUFIGE_HAEUFIGKEITEN = ("taeglich", "woechentlich")
 
+HAEUFIGKEIT_ANZEIGE: dict[str, str] = {
+    "taeglich": "täglich",
+    "woechentlich": "wöchentlich",
+    "monatlich": "monatlich",
+    "selten": "selten",
+}
+
 
 def formatiere_dezimalzahl(wert: float) -> str:
     """Formatiert eine Zahl mit maximal einer Nachkommastelle und Komma (de)."""
     return f"{wert:.1f}".replace(".", ",")
+
+
+def formatiere_haeufigkeit(haeufigkeit: str) -> str:
+    """Bildet einen internen Haeufigkeitswert auf die deutsche Anzeige ab."""
+    return HAEUFIGKEIT_ANZEIGE.get(haeufigkeit, haeufigkeit)
 
 
 def erkenne_engpaesse(
@@ -140,7 +152,10 @@ def erkenne_engpaesse(
         engpaesse.append(
             {
                 "titel": "Hohe Wiederholungsfrequenz",
-                "begruendung": f"Der Prozess wird {haeufigkeit} durchgeführt.",
+                "begruendung": (
+                    f"Der Prozess wird {formatiere_haeufigkeit(haeufigkeit)} "
+                    "durchgeführt."
+                ),
             }
         )
 
@@ -220,13 +235,14 @@ def erstelle_verbesserungsvorschlaege(
                 "kategorie": "Klassische Automatisierung",
                 "titel": "Workflow-Automatisierung prüfen",
                 "begruendung": (
-                    f"Der Prozess läuft {haeufigkeit} und weitgehend regelbasiert ab, "
-                    "was sich für automatische Weiterleitung, Benachrichtigungen "
-                    "oder eine Low-Code-Lösung eignet."
+                    f"Der Prozess läuft {formatiere_haeufigkeit(haeufigkeit)} und "
+                    "weitgehend regelbasiert ab, was sich für automatische "
+                    "Weiterleitung, Benachrichtigungen oder eine Low-Code-Lösung "
+                    "eignet."
                 ),
                 "naechster_schritt": (
                     "Wiederkehrende Teilschritte identifizieren und mit einer "
-                    "Workflow- oder Low-Code-Loesung automatisieren."
+                    "Workflow- oder Low-Code-Lösung automatisieren."
                 ),
             }
         )
@@ -235,7 +251,7 @@ def erstelle_verbesserungsvorschlaege(
         vorschlaege.append(
             {
                 "kategorie": "Systemintegration",
-                "titel": "Datenuebertragung zwischen Systemen automatisieren",
+                "titel": "Datenübertragung zwischen Systemen automatisieren",
                 "begruendung": (
                     "Die Beschreibung deutet auf manuelles Übertragen, Einpflegen, "
                     "Kopieren oder Abgleichen von Daten zwischen Systemen hin."
@@ -251,7 +267,7 @@ def erstelle_verbesserungsvorschlaege(
         vorschlaege.append(
             {
                 "kategorie": "KI-Unterstützung",
-                "titel": "Klassifikation oder Informationsextraktion pruefen",
+                "titel": "Klassifikation oder Informationsextraktion prüfen",
                 "begruendung": (
                     "Die Beschreibung nennt Dokumente, Rechnungen, PDFs, Anhänge "
                     "oder E-Mails, bei denen KI-Unterstützung bei Klassifikation "
@@ -290,9 +306,9 @@ def erstelle_verbesserungsvorschlaege(
                     "kategorie": "Prozessoptimierung",
                     "titel": "Prozessablauf regelmäßig überprüfen",
                     "begruendung": (
-                        f"Der Prozess wird {haeufigkeit} mit einem manuellen Anteil "
-                        f"von {manueller_anteil_prozent:.0f} % durchgeführt und ist "
-                        "bereits weitgehend regelbasiert."
+                        f"Der Prozess wird {formatiere_haeufigkeit(haeufigkeit)} mit "
+                        f"einem manuellen Anteil von {manueller_anteil_prozent:.0f} % "
+                        "durchgeführt und ist bereits weitgehend regelbasiert."
                     ),
                     "naechster_schritt": (
                         "Prozess in sechs bis zwölf Monaten erneut bewerten, falls "

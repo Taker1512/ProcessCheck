@@ -8,6 +8,7 @@ from scoring import (
     erkenne_engpaesse,
     erstelle_verbesserungsvorschlaege,
     formatiere_dezimalzahl,
+    formatiere_haeufigkeit,
     score_einordnung,
 )
 
@@ -93,6 +94,14 @@ class TestFormatiereDezimalzahl(unittest.TestCase):
         self.assertEqual(formatiere_dezimalzahl(0), "0,0")
 
 
+class TestFormatiereHaeufigkeit(unittest.TestCase):
+    def test_deutsche_haeufigkeitsanzeige(self) -> None:
+        self.assertEqual(formatiere_haeufigkeit("taeglich"), "täglich")
+        self.assertEqual(formatiere_haeufigkeit("woechentlich"), "wöchentlich")
+        self.assertEqual(formatiere_haeufigkeit("monatlich"), "monatlich")
+        self.assertEqual(formatiere_haeufigkeit("selten"), "selten")
+
+
 class TestEngpassanalyse(unittest.TestCase):
     def test_hoher_manueller_aufwand_wird_erkannt(self) -> None:
         engpaesse = erkenne_engpaesse(
@@ -105,6 +114,20 @@ class TestEngpassanalyse(unittest.TestCase):
         titel = [e["titel"] for e in engpaesse]
         self.assertIn("Hoher manueller Anteil", titel)
         self.assertIn("Hoher jährlicher Zeitaufwand", titel)
+
+    def test_engpass_zeigt_deutsche_haeufigkeit_an(self) -> None:
+        engpaesse = erkenne_engpaesse(
+            haeufigkeit="woechentlich",
+            dauer_minuten=15,
+            manueller_anteil_prozent=10,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=1,
+        )
+        wiederholungsfrequenz = next(
+            e for e in engpaesse if e["titel"] == "Hohe Wiederholungsfrequenz"
+        )
+        self.assertIn("wöchentlich", wiederholungsfrequenz["begruendung"])
+        self.assertNotIn("woechentlich", wiederholungsfrequenz["begruendung"])
 
     def test_geringe_standardisierung_wird_erkannt(self) -> None:
         engpaesse = erkenne_engpaesse(
@@ -142,6 +165,40 @@ class TestVerbesserungsvorschlaege(unittest.TestCase):
         )
         kategorien = [v["kategorie"] for v in vorschlaege]
         self.assertIn("Systemintegration", kategorien)
+        integration = next(v for v in vorschlaege if v["kategorie"] == "Systemintegration")
+        self.assertEqual(
+            integration["titel"], "Datenübertragung zwischen Systemen automatisieren"
+        )
+
+    def test_automatisierungsvorschlag_zeigt_deutsche_haeufigkeit_an(self) -> None:
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung="Standardfreigabe pruefen.",
+            haeufigkeit="taeglich",
+            dauer_minuten=10,
+            manueller_anteil_prozent=20,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=5,
+        )
+        automatisierung = next(
+            v for v in vorschlaege if v["kategorie"] == "Klassische Automatisierung"
+        )
+        self.assertIn("täglich", automatisierung["begruendung"])
+        self.assertNotIn("taeglich", automatisierung["begruendung"])
+        self.assertIn("Low-Code-Lösung", automatisierung["naechster_schritt"])
+
+    def test_ki_vorschlag_hat_korrekten_titel(self) -> None:
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung="Eingehende Rechnungen als PDF-Anhang pruefen.",
+            haeufigkeit="woechentlich",
+            dauer_minuten=20,
+            manueller_anteil_prozent=60,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=17,
+        )
+        ki_vorschlag = next(v for v in vorschlaege if v["kategorie"] == "KI-Unterstützung")
+        self.assertEqual(
+            ki_vorschlag["titel"], "Klassifikation oder Informationsextraktion prüfen"
+        )
 
     def test_keine_duplikate_und_maximal_vier_vorschlaege(self) -> None:
         vorschlaege = erstelle_verbesserungsvorschlaege(

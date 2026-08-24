@@ -8,6 +8,7 @@ from scoring import (
     erkenne_engpaesse,
     erstelle_verbesserungsvorschlaege,
     formatiere_dezimalzahl,
+    formatiere_haeufigkeit,
     score_einordnung,
 )
 
@@ -33,7 +34,9 @@ if st.button("Beispielprozess laden"):
 
 name = st.text_input("Prozessname", key="name")
 beschreibung = st.text_area("Prozessbeschreibung", key="beschreibung")
-haeufigkeit = st.selectbox("Häufigkeit", HAEUFIGKEITEN, key="haeufigkeit")
+haeufigkeit = st.selectbox(
+    "Häufigkeit", HAEUFIGKEITEN, key="haeufigkeit", format_func=formatiere_haeufigkeit
+)
 dauer_minuten = st.number_input(
     "Dauer pro Durchlauf (Minuten)", min_value=0, step=5, key="dauer_minuten"
 )
