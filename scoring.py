@@ -1,5 +1,7 @@
 """ProcessCheck – regelbasierte Berechnung des Automatisierungs-Scores."""
 
+import re
+
 AUSFUEHRUNGEN_PRO_JAHR: dict[str, int] = {
     "taeglich": 250,
     "woechentlich": 52,
@@ -336,3 +338,121 @@ def erstelle_verbesserungsvorschlaege(
             )
 
     return vorschlaege[:4]
+
+
+# --- Markdown-Export ----------------------------------------------------
+
+UMLAUT_ERSATZ: dict[str, str] = {
+    "ä": "ae",
+    "ö": "oe",
+    "ü": "ue",
+    "Ä": "Ae",
+    "Ö": "Oe",
+    "Ü": "Ue",
+    "ß": "ss",
+}
+
+
+def erstelle_dateinamen(name: str) -> str:
+    """Leitet aus dem Prozessnamen einen sicheren Dateinamen ohne Endung ab."""
+    text = name.strip()
+    for umlaut, ersatz in UMLAUT_ERSATZ.items():
+        text = text.replace(umlaut, ersatz)
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9]+", "_", text)
+    text = text.strip("_")
+    if not text:
+        text = "prozess"
+    return f"processcheck_{text}.md"
+
+
+def erstelle_markdown_bericht(
+    name: str,
+    beschreibung: str,
+    haeufigkeit: str,
+    dauer_minuten: float,
+    manueller_anteil_prozent: float,
+    wiederkehrend: bool,
+    aufschluesselung: dict[str, float],
+    engpaesse: list[dict[str, str]],
+    vorschlaege: list[dict[str, str]],
+) -> str:
+    """Erstellt einen vollständigen Markdown-Bericht aus den Auswertungsergebnissen."""
+    score = int(aufschluesselung["gesamtscore"])
+    zeilen: list[str] = []
+
+    zeilen.append(f"# ProcessCheck-Auswertung: {name}")
+    zeilen.append("")
+
+    zeilen.append("## Prozessdaten")
+    zeilen.append(f"- **Beschreibung:** {beschreibung}")
+    zeilen.append(f"- **Häufigkeit:** {formatiere_haeufigkeit(haeufigkeit)}")
+    zeilen.append(
+        f"- **Dauer pro Durchlauf:** {formatiere_dezimalzahl(dauer_minuten)} Minuten"
+    )
+    zeilen.append(
+        f"- **Manueller Anteil:** {formatiere_dezimalzahl(manueller_anteil_prozent)} %"
+    )
+    zeilen.append(f"- **Wiederkehrend und regelbasiert:** {'Ja' if wiederkehrend else 'Nein'}")
+    zeilen.append("")
+
+    zeilen.append("## Automatisierungs-Score")
+    zeilen.append(f"- **Score:** {score} / 100")
+    zeilen.append(f"- **Einordnung:** {score_einordnung(score)}")
+    zeilen.append("")
+
+    zeilen.append("## Jährlicher Aufwand")
+    zeilen.append(
+        f"- **Jährlicher Gesamtaufwand:** "
+        f"{formatiere_dezimalzahl(aufschluesselung['jahresaufwand_stunden'])} Stunden"
+    )
+    zeilen.append(
+        f"- **Jährlicher manueller Aufwand:** "
+        f"{formatiere_dezimalzahl(aufschluesselung['manueller_jahresaufwand_stunden'])} Stunden"
+    )
+    zeilen.append("")
+
+    zeilen.append("## Wie der Score zustande kommt")
+    zeilen.append(
+        f"- Aufwandsteilwert (manueller Jahresaufwand, gedeckelt bei 100): "
+        f"{formatiere_dezimalzahl(aufschluesselung['aufwand_teilwert'])} von 100 Punkten, "
+        "gewichtet mit 50 %"
+    )
+    zeilen.append(
+        f"- Manueller Anteil: "
+        f"{formatiere_dezimalzahl(aufschluesselung['manueller_anteil_teilwert'])} von 100 "
+        "Punkten, gewichtet mit 30 %"
+    )
+    zeilen.append(
+        f"- Wiederholbarkeitsteilwert: "
+        f"{formatiere_dezimalzahl(aufschluesselung['wiederholbarkeit_teilwert'])} von 100 "
+        "Punkten, gewichtet mit 20 %"
+    )
+    zeilen.append("")
+
+    zeilen.append("## Erkannte Engpässe")
+    if engpaesse:
+        for engpass in engpaesse:
+            zeilen.append(f"- **{engpass['titel']}:** {engpass['begruendung']}")
+    else:
+        zeilen.append("Es wurden keine besonderen Engpässe erkannt.")
+    zeilen.append("")
+
+    zeilen.append("## Empfohlene nächste Schritte")
+    for i, vorschlag in enumerate(vorschlaege, start=1):
+        zeilen.append(f"### {i}. {vorschlag['kategorie']}: {vorschlag['titel']}")
+        zeilen.append(f"- **Begründung:** {vorschlag['begruendung']}")
+        zeilen.append(f"- **Nächster Schritt:** {vorschlag['naechster_schritt']}")
+        zeilen.append("")
+
+    zeilen.append("---")
+    zeilen.append(
+        "Diese Auswertung wurde regelbasiert aus den erfassten Eingaben erzeugt."
+    )
+    zeilen.append(
+        "Sie ist eine erste Einschätzung und ersetzt keine vollständige "
+        "Wirtschaftlichkeitsanalyse."
+    )
+    zeilen.append("")
+
+    return "\n".join(zeilen)

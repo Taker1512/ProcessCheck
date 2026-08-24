@@ -6,6 +6,8 @@ from example_data import BEISPIEL_PROZESS
 from scoring import (
     berechne_score_aufschluesselung,
     erkenne_engpaesse,
+    erstelle_dateinamen,
+    erstelle_markdown_bericht,
     erstelle_verbesserungsvorschlaege,
     formatiere_dezimalzahl,
     formatiere_haeufigkeit,
@@ -52,6 +54,9 @@ wiederkehrend = st.radio(
 st.divider()
 
 if st.button("Automatisierungspotenzial auswerten"):
+    st.session_state["ausgewertet"] = True
+
+if st.session_state.get("ausgewertet"):
     try:
         aufschluesselung = berechne_score_aufschluesselung(
             haeufigkeit=haeufigkeit,
@@ -138,4 +143,22 @@ if st.button("Automatisierungspotenzial auswerten"):
         st.info(
             "Diese Auswertung ist eine regelbasierte Ersteinschätzung und ersetzt "
             "keine vollständige Wirtschaftlichkeitsanalyse."
+        )
+
+        bericht = erstelle_markdown_bericht(
+            name=name,
+            beschreibung=beschreibung,
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=(wiederkehrend == "Ja"),
+            aufschluesselung=aufschluesselung,
+            engpaesse=engpaesse,
+            vorschlaege=vorschlaege,
+        )
+        st.download_button(
+            "Auswertung als Markdown herunterladen",
+            data=bericht.encode("utf-8"),
+            file_name=erstelle_dateinamen(name),
+            mime="text/markdown",
         )

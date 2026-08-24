@@ -6,6 +6,8 @@ from scoring import (
     berechne_score,
     berechne_score_aufschluesselung,
     erkenne_engpaesse,
+    erstelle_dateinamen,
+    erstelle_markdown_bericht,
     erstelle_verbesserungsvorschlaege,
     formatiere_dezimalzahl,
     formatiere_haeufigkeit,
@@ -229,6 +231,108 @@ class TestVerbesserungsvorschlaege(unittest.TestCase):
         self.assertLessEqual(len(vorschlaege), 4)
         kategorien = [v["kategorie"] for v in vorschlaege]
         self.assertEqual(len(kategorien), len(set(kategorien)))
+
+
+class TestMarkdownBericht(unittest.TestCase):
+    def _erstelle_bericht(self) -> str:
+        haeufigkeit = "taeglich"
+        dauer_minuten = 15
+        manueller_anteil_prozent = 90
+        wiederkehrend = True
+        beschreibung = (
+            "Eingehende Rechnungen als PDF-Anhang pruefen und Daten in SAP "
+            "einpflegen."
+        )
+        aufschluesselung = berechne_score_aufschluesselung(
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=wiederkehrend,
+        )
+        engpaesse = erkenne_engpaesse(
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=wiederkehrend,
+            manueller_jahresaufwand_stunden=aufschluesselung[
+                "manueller_jahresaufwand_stunden"
+            ],
+        )
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung=beschreibung,
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=wiederkehrend,
+            manueller_jahresaufwand_stunden=aufschluesselung[
+                "manueller_jahresaufwand_stunden"
+            ],
+        )
+        return erstelle_markdown_bericht(
+            name="Eingangsrechnungen prüfen und erfassen",
+            beschreibung=beschreibung,
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=wiederkehrend,
+            aufschluesselung=aufschluesselung,
+            engpaesse=engpaesse,
+            vorschlaege=vorschlaege,
+        )
+
+    def test_enthaelt_alle_erforderlichen_ueberschriften(self) -> None:
+        bericht = self._erstelle_bericht()
+        erwartete_ueberschriften = [
+            "# ProcessCheck-Auswertung: Eingangsrechnungen prüfen und erfassen",
+            "## Prozessdaten",
+            "## Automatisierungs-Score",
+            "## Jährlicher Aufwand",
+            "## Wie der Score zustande kommt",
+            "## Erkannte Engpässe",
+            "## Empfohlene nächste Schritte",
+        ]
+        for ueberschrift in erwartete_ueberschriften:
+            self.assertIn(ueberschrift, bericht)
+
+    def test_enthaelt_prozessdaten_engpaesse_und_vorschlaege(self) -> None:
+        bericht = self._erstelle_bericht()
+        self.assertIn("Eingehende Rechnungen als PDF-Anhang", bericht)
+        self.assertIn("Hoher manueller Anteil", bericht)
+        self.assertIn("Hohe Wiederholungsfrequenz", bericht)
+        self.assertIn("KI-Unterstützung", bericht)
+        self.assertIn("Systemintegration", bericht)
+        self.assertIn("Nächster Schritt", bericht)
+        self.assertIn("regelbasiert", bericht)
+        self.assertIn("Wirtschaftlichkeitsanalyse", bericht)
+
+    def test_deutsche_dezimal_und_haeufigkeitsdarstellung(self) -> None:
+        bericht = self._erstelle_bericht()
+        self.assertIn("täglich", bericht)
+        self.assertNotIn("taeglich", bericht)
+        self.assertIn("62,5 Stunden", bericht)
+        self.assertNotIn("62.5", bericht)
+
+
+class TestErstelleDateinamen(unittest.TestCase):
+    def test_einfacher_name(self) -> None:
+        self.assertEqual(
+            erstelle_dateinamen("Eingangsrechnungen prüfen und erfassen"),
+            "processcheck_eingangsrechnungen_pruefen_und_erfassen.md",
+        )
+
+    def test_umlaute_leerzeichen_und_sonderzeichen(self) -> None:
+        dateiname = erstelle_dateinamen("Über/Prüfung: Größe & Änderung?!")
+        self.assertTrue(dateiname.startswith("processcheck_"))
+        self.assertTrue(dateiname.endswith(".md"))
+        self.assertNotIn(" ", dateiname)
+        self.assertNotIn("/", dateiname)
+        self.assertNotIn(":", dateiname)
+        self.assertNotIn("ü", dateiname)
+        self.assertNotIn("ö", dateiname)
+        self.assertNotIn("ä", dateiname)
+
+    def test_leerer_name_erzeugt_fallback(self) -> None:
+        self.assertEqual(erstelle_dateinamen("   "), "processcheck_prozess.md")
 
 
 if __name__ == "__main__":
