@@ -13,10 +13,10 @@ def pruefe_eingaben(
     dauer_minuten: float,
     manueller_anteil_prozent: float,
 ) -> None:
-    """Prueft die Eingaben und wirft ValueError mit verstaendlicher Meldung."""
+    """Prüft die Eingaben und wirft ValueError mit verständlicher Meldung."""
     if haeufigkeit not in AUSFUEHRUNGEN_PRO_JAHR:
         gueltige = ", ".join(AUSFUEHRUNGEN_PRO_JAHR)
-        raise ValueError(f"Ungueltige Haeufigkeit '{haeufigkeit}'. Gueltig sind: {gueltige}.")
+        raise ValueError(f"Ungültige Häufigkeit '{haeufigkeit}'. Gültig sind: {gueltige}.")
     if dauer_minuten < 0:
         raise ValueError("Die Dauer pro Durchlauf darf nicht negativ sein.")
     if not 0 <= manueller_anteil_prozent <= 100:
@@ -24,7 +24,7 @@ def pruefe_eingaben(
 
 
 def berechne_jahresaufwand_stunden(haeufigkeit: str, dauer_minuten: float) -> float:
-    """Jaehrlicher Gesamtaufwand in Stunden = Ausfuehrungen pro Jahr x Dauer / 60."""
+    """Jährlicher Gesamtaufwand in Stunden = Ausführungen pro Jahr x Dauer / 60."""
     ausfuehrungen = AUSFUEHRUNGEN_PRO_JAHR[haeufigkeit]
     return ausfuehrungen * dauer_minuten / 60
 
@@ -32,7 +32,7 @@ def berechne_jahresaufwand_stunden(haeufigkeit: str, dauer_minuten: float) -> fl
 def berechne_manuellen_jahresaufwand_stunden(
     jahresaufwand_stunden: float, manueller_anteil_prozent: float
 ) -> float:
-    """Jaehrlicher manueller Aufwand = Gesamtaufwand x manueller Anteil / 100."""
+    """Jährlicher manueller Aufwand = Gesamtaufwand x manueller Anteil / 100."""
     return jahresaufwand_stunden * manueller_anteil_prozent / 100
 
 
@@ -77,7 +77,7 @@ def berechne_score(
     manueller_anteil_prozent: float,
     wiederkehrend: bool,
 ) -> int:
-    """Gibt nur den Gesamtscore (0-100) zurueck."""
+    """Gibt nur den Gesamtscore (0-100) zurück."""
     aufschluesselung = berechne_score_aufschluesselung(
         haeufigkeit, dauer_minuten, manueller_anteil_prozent, wiederkehrend
     )
@@ -85,7 +85,7 @@ def berechne_score(
 
 
 def score_einordnung(score: int) -> str:
-    """Ordnet den Score in eine verstaendliche Kategorie ein."""
+    """Ordnet den Score in eine verständliche Kategorie ein."""
     if score < 40:
         return "geringes Automatisierungspotenzial"
     if score < 70:
@@ -110,7 +110,7 @@ def erkenne_engpaesse(
     wiederkehrend: bool,
     manueller_jahresaufwand_stunden: float,
 ) -> list[dict[str, str]]:
-    """Erkennt regelbasiert moegliche Engpaesse anhand fester Schwellenwerte."""
+    """Erkennt regelbasiert mögliche Engpässe anhand fester Schwellenwerte."""
     engpaesse: list[dict[str, str]] = []
 
     if manueller_anteil_prozent >= 70:
@@ -119,7 +119,7 @@ def erkenne_engpaesse(
                 "titel": "Hoher manueller Anteil",
                 "begruendung": (
                     f"{manueller_anteil_prozent:.0f} % des Prozesses werden manuell "
-                    "durchgefuehrt."
+                    "durchgeführt."
                 ),
             }
         )
@@ -127,9 +127,9 @@ def erkenne_engpaesse(
     if manueller_jahresaufwand_stunden >= 50:
         engpaesse.append(
             {
-                "titel": "Hoher jaehrlicher Zeitaufwand",
+                "titel": "Hoher jährlicher Zeitaufwand",
                 "begruendung": (
-                    f"Der manuelle Aufwand betraegt rund "
+                    f"Der manuelle Aufwand beträgt rund "
                     f"{formatiere_dezimalzahl(manueller_jahresaufwand_stunden)} "
                     "Stunden pro Jahr."
                 ),
@@ -140,7 +140,7 @@ def erkenne_engpaesse(
         engpaesse.append(
             {
                 "titel": "Hohe Wiederholungsfrequenz",
-                "begruendung": f"Der Prozess wird {haeufigkeit} durchgefuehrt.",
+                "begruendung": f"Der Prozess wird {haeufigkeit} durchgeführt.",
             }
         )
 
@@ -168,7 +168,7 @@ def erkenne_engpaesse(
     return engpaesse
 
 
-# --- Verbesserungsvorschlaege ------------------------------------------
+# --- Verbesserungsvorschläge ------------------------------------------
 
 INTEGRATIONS_BEGRIFFE = (
     "übertrag",
@@ -194,7 +194,7 @@ def erstelle_verbesserungsvorschlaege(
     wiederkehrend: bool,
     manueller_jahresaufwand_stunden: float,
 ) -> list[dict[str, str]]:
-    """Erstellt regelbasierte, priorisierte Verbesserungsvorschlaege (2 bis 4)."""
+    """Erstellt regelbasierte, priorisierte Verbesserungsvorschläge (2 bis 4)."""
     vorschlaege: list[dict[str, str]] = []
 
     if not wiederkehrend:
@@ -203,9 +203,9 @@ def erstelle_verbesserungsvorschlaege(
                 "kategorie": "Prozessoptimierung",
                 "titel": "Prozessschritte dokumentieren und vereinheitlichen",
                 "begruendung": (
-                    "Der Ablauf ist noch nicht durchgaengig wiederkehrend und "
+                    "Der Ablauf ist noch nicht durchgängig wiederkehrend und "
                     "regelbasiert, daher ist eine Standardisierung die Grundlage "
-                    "fuer weitere Massnahmen."
+                    "für weitere Maßnahmen."
                 ),
                 "naechster_schritt": (
                     "Prozessschritte in einer klaren Checkliste oder "
@@ -217,12 +217,12 @@ def erstelle_verbesserungsvorschlaege(
     if wiederkehrend and haeufigkeit in HAEUFIGE_HAEUFIGKEITEN:
         vorschlaege.append(
             {
-                "kategorie": "klassische Automatisierung",
-                "titel": "Workflow-Automatisierung pruefen",
+                "kategorie": "Klassische Automatisierung",
+                "titel": "Workflow-Automatisierung prüfen",
                 "begruendung": (
-                    f"Der Prozess laeuft {haeufigkeit} und weitgehend regelbasiert ab, "
-                    "was sich fuer automatische Weiterleitung, Benachrichtigungen "
-                    "oder eine Low-Code-Loesung eignet."
+                    f"Der Prozess läuft {haeufigkeit} und weitgehend regelbasiert ab, "
+                    "was sich für automatische Weiterleitung, Benachrichtigungen "
+                    "oder eine Low-Code-Lösung eignet."
                 ),
                 "naechster_schritt": (
                     "Wiederkehrende Teilschritte identifizieren und mit einer "
@@ -237,12 +237,12 @@ def erstelle_verbesserungsvorschlaege(
                 "kategorie": "Systemintegration",
                 "titel": "Datenuebertragung zwischen Systemen automatisieren",
                 "begruendung": (
-                    "Die Beschreibung deutet auf manuelles Uebertragen, Einpflegen, "
+                    "Die Beschreibung deutet auf manuelles Übertragen, Einpflegen, "
                     "Kopieren oder Abgleichen von Daten zwischen Systemen hin."
                 ),
                 "naechster_schritt": (
-                    "Pruefen, ob eine Schnittstelle (API), eine Low-Code-Anbindung "
-                    "oder eine regelbasierte Datenuebertragung moeglich ist."
+                    "Prüfen, ob eine Schnittstelle (API), eine Low-Code-Anbindung "
+                    "oder eine regelbasierte Datenübertragung möglich ist."
                 ),
             }
         )
@@ -253,13 +253,13 @@ def erstelle_verbesserungsvorschlaege(
                 "kategorie": "KI-Unterstützung",
                 "titel": "Klassifikation oder Informationsextraktion pruefen",
                 "begruendung": (
-                    "Die Beschreibung nennt Dokumente, Rechnungen, PDFs, Anhaenge "
-                    "oder E-Mails, bei denen KI-Unterstuetzung bei Klassifikation "
+                    "Die Beschreibung nennt Dokumente, Rechnungen, PDFs, Anhänge "
+                    "oder E-Mails, bei denen KI-Unterstützung bei Klassifikation "
                     "oder Informationsextraktion helfen kann."
                 ),
                 "naechster_schritt": (
-                    "Testweise KI-gestuetzte Klassifikation oder Extraktion einsetzen "
-                    "und unsichere Ergebnisse durch Menschen pruefen lassen."
+                    "Testweise KI-gestützte Klassifikation oder Extraktion einsetzen "
+                    "und unsichere Ergebnisse durch Menschen prüfen lassen."
                 ),
             }
         )
@@ -276,7 +276,7 @@ def erstelle_verbesserungsvorschlaege(
                 ),
                 "naechster_schritt": (
                     "Pilotprozess festlegen, Zeitaufwand vor und nach der "
-                    "Massnahme messen und Ergebnis auswerten."
+                    "Maßnahme messen und Ergebnis auswerten."
                 ),
             }
         )
@@ -288,15 +288,15 @@ def erstelle_verbesserungsvorschlaege(
             vorschlaege.append(
                 {
                     "kategorie": "Prozessoptimierung",
-                    "titel": "Prozessablauf regelmaessig ueberpruefen",
+                    "titel": "Prozessablauf regelmäßig überprüfen",
                     "begruendung": (
                         f"Der Prozess wird {haeufigkeit} mit einem manuellen Anteil "
-                        f"von {manueller_anteil_prozent:.0f} % durchgefuehrt und ist "
+                        f"von {manueller_anteil_prozent:.0f} % durchgeführt und ist "
                         "bereits weitgehend regelbasiert."
                     ),
                     "naechster_schritt": (
-                        "Prozess in sechs bis zwoelf Monaten erneut bewerten, falls "
-                        "sich Haeufigkeit oder Aufwand aendern."
+                        "Prozess in sechs bis zwölf Monaten erneut bewerten, falls "
+                        "sich Häufigkeit oder Aufwand ändern."
                     ),
                 }
             )
@@ -307,14 +307,14 @@ def erstelle_verbesserungsvorschlaege(
                     "kategorie": "Pilotierung",
                     "titel": "Aufwand im Blick behalten",
                     "begruendung": (
-                        f"Der jaehrliche manuelle Aufwand liegt aktuell bei "
+                        f"Der jährliche manuelle Aufwand liegt aktuell bei "
                         f"{formatiere_dezimalzahl(manueller_jahresaufwand_stunden)} "
-                        "Stunden und damit unterhalb der Schwelle fuer eine "
+                        "Stunden und damit unterhalb der Schwelle für eine "
                         "Pilotierung."
                     ),
                     "naechster_schritt": (
-                        "Aufwand in regelmaessigen Abstaenden neu erfassen, um "
-                        "Veraenderungen fruehzeitig zu erkennen."
+                        "Aufwand in regelmäßigen Abständen neu erfassen, um "
+                        "Veränderungen frühzeitig zu erkennen."
                     ),
                 }
             )

@@ -1,10 +1,10 @@
 """Ein fiktiver Beispielprozess zum Ausprobieren der Anwendung."""
 
 BEISPIEL_PROZESS: dict[str, object] = {
-    "name": "Eingangsrechnungen pruefen und erfassen",
+    "name": "Eingangsrechnungen prüfen und erfassen",
     "beschreibung": (
-        "Eingehende Rechnungen aus E-Mail-Anhaengen oeffnen, Pflichtangaben "
-        "pruefen, Lieferantendaten abgleichen, Rechnungsdaten uebertragen und "
+        "Eingehende Rechnungen aus E-Mail-Anhängen öffnen, Pflichtangaben "
+        "prüfen, Lieferantendaten abgleichen, Rechnungsdaten übertragen und "
         "zur Freigabe weiterleiten."
     ),
     "haeufigkeit": "taeglich",

@@ -1,4 +1,4 @@
-"""ProcessCheck – Eingabeformular und Score-Berechnung fuer Geschaeftsprozesse."""
+"""ProcessCheck – Eingabeformular und Score-Berechnung für Geschäftsprozesse."""
 
 import streamlit as st
 
@@ -7,6 +7,7 @@ from scoring import (
     berechne_score_aufschluesselung,
     erkenne_engpaesse,
     erstelle_verbesserungsvorschlaege,
+    formatiere_dezimalzahl,
     score_einordnung,
 )
 
@@ -16,8 +17,8 @@ st.set_page_config(page_title="ProcessCheck", page_icon="✅")
 
 st.title("ProcessCheck")
 st.write(
-    "Erfasse einen Geschaeftsprozess, um sein Automatisierungspotenzial "
-    "einzuschaetzen."
+    "Erfasse einen Geschäftsprozess, um sein Automatisierungspotenzial "
+    "einzuschätzen."
 )
 
 if st.button("Beispielprozess laden"):
@@ -32,7 +33,7 @@ if st.button("Beispielprozess laden"):
 
 name = st.text_input("Prozessname", key="name")
 beschreibung = st.text_area("Prozessbeschreibung", key="beschreibung")
-haeufigkeit = st.selectbox("Haeufigkeit", HAEUFIGKEITEN, key="haeufigkeit")
+haeufigkeit = st.selectbox("Häufigkeit", HAEUFIGKEITEN, key="haeufigkeit")
 dauer_minuten = st.number_input(
     "Dauer pro Durchlauf (Minuten)", min_value=0, step=5, key="dauer_minuten"
 )
@@ -56,7 +57,7 @@ if st.button("Automatisierungspotenzial auswerten"):
             wiederkehrend=(wiederkehrend == "Ja"),
         )
     except ValueError as fehler:
-        st.error(f"Eingabe ungueltig: {fehler}")
+        st.error(f"Eingabe ungültig: {fehler}")
     else:
         score = int(aufschluesselung["gesamtscore"])
 
@@ -66,19 +67,21 @@ if st.button("Automatisierungspotenzial auswerten"):
         st.write(f"**Einordnung:** {score_einordnung(score)}")
 
         st.write(
-            f"Jaehrlicher Gesamtaufwand: "
-            f"**{aufschluesselung['jahresaufwand_stunden']:.1f} Stunden**"
+            f"Jährlicher Gesamtaufwand: "
+            f"**{formatiere_dezimalzahl(aufschluesselung['jahresaufwand_stunden'])} "
+            "Stunden**"
         )
         st.write(
-            f"Davon jaehrlicher manueller Aufwand: "
-            f"**{aufschluesselung['manueller_jahresaufwand_stunden']:.1f} Stunden**"
+            f"Davon jährlicher manueller Aufwand: "
+            f"**{formatiere_dezimalzahl(aufschluesselung['manueller_jahresaufwand_stunden'])} "
+            "Stunden**"
         )
 
         st.subheader("Wie der Score zustande kommt")
         st.write(
             f"- Aufwandsteilwert (manueller Jahresaufwand, gedeckelt bei 100): "
-            f"**{aufschluesselung['aufwand_teilwert']:.1f}** von 100 Punkten, "
-            f"gewichtet mit 50 %"
+            f"**{formatiere_dezimalzahl(aufschluesselung['aufwand_teilwert'])}** "
+            f"von 100 Punkten, gewichtet mit 50 %"
         )
         st.write(
             f"- Manueller Anteil: **{aufschluesselung['manueller_anteil_teilwert']:.0f}** "
@@ -130,6 +133,6 @@ if st.button("Automatisierungspotenzial auswerten"):
         )
 
         st.info(
-            "Diese Auswertung ist eine regelbasierte Ersteinschaetzung und ersetzt "
-            "keine vollstaendige Wirtschaftlichkeitsanalyse."
+            "Diese Auswertung ist eine regelbasierte Ersteinschätzung und ersetzt "
+            "keine vollständige Wirtschaftlichkeitsanalyse."
         )

@@ -7,6 +7,7 @@ from scoring import (
     berechne_score_aufschluesselung,
     erkenne_engpaesse,
     erstelle_verbesserungsvorschlaege,
+    formatiere_dezimalzahl,
     score_einordnung,
 )
 
@@ -85,6 +86,13 @@ class TestScoring(unittest.TestCase):
             )
 
 
+class TestFormatiereDezimalzahl(unittest.TestCase):
+    def test_deutsche_dezimalformatierung(self) -> None:
+        self.assertEqual(formatiere_dezimalzahl(62.5), "62,5")
+        self.assertEqual(formatiere_dezimalzahl(56.25), "56,2")
+        self.assertEqual(formatiere_dezimalzahl(0), "0,0")
+
+
 class TestEngpassanalyse(unittest.TestCase):
     def test_hoher_manueller_aufwand_wird_erkannt(self) -> None:
         engpaesse = erkenne_engpaesse(
@@ -96,7 +104,7 @@ class TestEngpassanalyse(unittest.TestCase):
         )
         titel = [e["titel"] for e in engpaesse]
         self.assertIn("Hoher manueller Anteil", titel)
-        self.assertIn("Hoher jaehrlicher Zeitaufwand", titel)
+        self.assertIn("Hoher jährlicher Zeitaufwand", titel)
 
     def test_geringe_standardisierung_wird_erkannt(self) -> None:
         engpaesse = erkenne_engpaesse(
