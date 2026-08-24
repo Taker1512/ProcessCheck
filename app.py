@@ -1,8 +1,9 @@
-"""ProcessCheck – Eingabeformular fuer die Ersteinschaetzung von Geschaeftsprozessen."""
+"""ProcessCheck – Eingabeformular und Score-Berechnung fuer Geschaeftsprozesse."""
 
 import streamlit as st
 
 from example_data import BEISPIEL_PROZESS
+from scoring import berechne_score_aufschluesselung, score_einordnung
 
 HAEUFIGKEITEN = ["taeglich", "woechentlich", "monatlich", "selten"]
 
@@ -10,7 +11,7 @@ st.set_page_config(page_title="ProcessCheck", page_icon="✅")
 
 st.title("ProcessCheck")
 st.write(
-    "Erfasse einen Geschaeftsprozess, um spaeter dessen Automatisierungspotenzial "
+    "Erfasse einen Geschaeftsprozess, um sein Automatisierungspotenzial "
     "einzuschaetzen."
 )
 
@@ -33,17 +34,58 @@ dauer_minuten = st.number_input(
 manueller_anteil_prozent = st.slider(
     "Manueller Anteil (%)", min_value=0, max_value=100, key="manueller_anteil_prozent"
 )
-wiederkehrend = st.radio("Wiederkehrender Prozess?", ["Ja", "Nein"], key="wiederkehrend")
+wiederkehrend = st.radio(
+    "Ist der Ablauf wiederkehrend und weitgehend regelbasiert?",
+    ["Ja", "Nein"],
+    key="wiederkehrend",
+)
 
 st.divider()
-st.subheader("Erfasste Eingaben")
-st.write(
-    {
-        "Prozessname": name,
-        "Beschreibung": beschreibung,
-        "Haeufigkeit": haeufigkeit,
-        "Dauer pro Durchlauf (Minuten)": dauer_minuten,
-        "Manueller Anteil (%)": manueller_anteil_prozent,
-        "Wiederkehrend": wiederkehrend,
-    }
-)
+
+if st.button("Automatisierungspotenzial auswerten"):
+    try:
+        aufschluesselung = berechne_score_aufschluesselung(
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=(wiederkehrend == "Ja"),
+        )
+    except ValueError as fehler:
+        st.error(f"Eingabe ungueltig: {fehler}")
+    else:
+        score = int(aufschluesselung["gesamtscore"])
+
+        st.subheader("Ergebnis")
+        st.metric("Automatisierungs-Score", f"{score} / 100")
+        st.progress(score / 100)
+        st.write(f"**Einordnung:** {score_einordnung(score)}")
+
+        st.write(
+            f"Jaehrlicher Gesamtaufwand: "
+            f"**{aufschluesselung['jahresaufwand_stunden']:.1f} Stunden**"
+        )
+        st.write(
+            f"Davon jaehrlicher manueller Aufwand: "
+            f"**{aufschluesselung['manueller_jahresaufwand_stunden']:.1f} Stunden**"
+        )
+
+        st.subheader("Wie der Score zustande kommt")
+        st.write(
+            f"- Aufwandsteilwert (manueller Jahresaufwand, gedeckelt bei 100): "
+            f"**{aufschluesselung['aufwand_teilwert']:.1f}** von 100 Punkten, "
+            f"gewichtet mit 50 %"
+        )
+        st.write(
+            f"- Manueller Anteil: **{aufschluesselung['manueller_anteil_teilwert']:.0f}** "
+            f"von 100 Punkten, gewichtet mit 30 %"
+        )
+        st.write(
+            f"- Wiederholbarkeitsteilwert: "
+            f"**{aufschluesselung['wiederholbarkeit_teilwert']:.0f}** von 100 Punkten, "
+            f"gewichtet mit 20 %"
+        )
+
+        st.info(
+            "Diese Auswertung ist eine regelbasierte Ersteinschaetzung und ersetzt "
+            "keine vollstaendige Wirtschaftlichkeitsanalyse."
+        )
