@@ -1,6 +1,6 @@
 # ProcessCheck
 
-ProcessCheck ist eine kleine lokale Webanwendung zur strukturierten Ersteinschätzung von Geschäftsprozessen. Sie zeigt, welche Arbeitsschritte zeitaufwendig sind und wo Automatisierungs- oder KI-Potenzial bestehen könnte.
+ProcessCheck ist eine kleine lokale Webanwendung zur strukturierten Ersteinschätzung von Geschäftsprozessen. Sie bewertet den beschriebenen Gesamtprozess und zeigt, wo Automatisierungs- oder KI-Potenzial bestehen könnte.
 
 ## Ausgangsproblem und Ziel
 
@@ -8,7 +8,7 @@ In vielen Teams gibt es keine einheitliche, nachvollziehbare Methode, um schnell
 
 ## Funktionen des MVP
 
-- Erfassung einer Prozessbeschreibung inklusive Häufigkeit, Bearbeitungsdauer, manuellem Anteil und Wiederkehr
+- Erfassung einer Prozessbeschreibung inklusive Häufigkeit, Bearbeitungsdauer, manuellem Anteil sowie Wiederholbarkeit und Regelbasiertheit
 - Berechnung eines nachvollziehbaren Automatisierungs-Scores von 0 bis 100
 - Anzeige der Teilwerte, aus denen sich der Score zusammensetzt
 - Erkennung möglicher Engpässe anhand fester Schwellenwerte
@@ -20,7 +20,7 @@ In vielen Teams gibt es keine einheitliche, nachvollziehbare Methode, um schnell
 
 Der Automatisierungs-Score ist eine regelbasierte, transparente Kennzahl aus drei gewichteten Teilwerten:
 
-1. **Aufwandsteilwert (Gewicht 50 %):** der jährliche manuelle Aufwand in Stunden, gedeckelt bei 100 Punkten. Er ergibt sich aus Häufigkeit, Bearbeitungsdauer und manuellem Anteil.
+1. **Aufwandsteilwert (Gewicht 50 %):** der jährliche manuelle Aufwand in Stunden, wobei eine Stunde jährlicher manueller Arbeit einem Punkt entspricht, begrenzt auf 100 Punkte. Er ergibt sich aus Häufigkeit, Bearbeitungsdauer und manuellem Anteil.
 2. **Anteil manueller Arbeit (Gewicht 30 %):** der angegebene manuelle Anteil in Prozent.
 3. **Wiederholbarkeit (Gewicht 20 %):** 100 Punkte, wenn der Ablauf wiederkehrend und weitgehend regelbasiert ist, sonst 0 Punkte.
 
@@ -32,6 +32,7 @@ Die abgeleiteten Verbesserungsvorschläge unterscheiden bewusst zwischen untersc
 - **Systemintegration:** automatisierte Datenübertragung zwischen Systemen statt manueller Übertragung
 - **KI-Unterstützung:** z. B. Klassifikation oder Informationsextraktion bei dokumentbasierten Tätigkeiten
 - **Prozessstandardisierung:** Dokumentation und Vereinheitlichung, wenn ein Ablauf noch nicht wiederkehrend und regelbasiert ist
+- **Pilotierung:** ein klar abgegrenzter Testlauf mit Vorher-Nachher-Messung bei entsprechend hohem manuellem Jahresaufwand
 
 Welche Kategorien vorgeschlagen werden, hängt von den Eingaben und einfachen Schlüsselwörtern in der Prozessbeschreibung ab.
 
@@ -47,14 +48,13 @@ Es werden bewusst nur wenige Abhängigkeiten verwendet.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ## Start der Anwendung
 
 ```powershell
-streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
 Die Anwendung öffnet sich anschließend im Browser unter `http://localhost:8501`.
@@ -62,7 +62,7 @@ Die Anwendung öffnet sich anschließend im Browser unter `http://localhost:8501
 ## Ausführung der Unit-Tests
 
 ```powershell
-python -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
 ## Projektstruktur
@@ -75,6 +75,8 @@ ProcessCheck/
 ├── tests/
 │   └── test_scoring.py     Unit-Tests für scoring.py
 ├── requirements.txt
+├── .gitignore
+├── CLAUDE.md               Projektkontext und Arbeitsweise für Claude Code
 └── README.md
 ```
 
@@ -92,7 +94,10 @@ ProcessCheck liefert eine regelbasierte Ersteinschätzung anhand fester Schwelle
 - Zusätzliche Eingabefelder, z. B. beteiligte Systeme oder Personen
 - Differenziertere Gewichtung je nach Prozesskategorie
 - Mehrsprachige Oberfläche
+- Konfigurierbare Gewichtungen und Schwellenwerte
+- Kosten-Nutzen- beziehungsweise ROI-Betrachtung
+- Optionale LLM-gestützte Textanalyse unter Beachtung von Datenschutz und menschlicher Kontrolle
 
 ## Entstehung
 
-ProcessCheck ist als eintägiges Lernprojekt für den praktischen Einstieg in Claude Code entstanden und dient als Demonstration für ein Praktikum im Bereich digitale Transformation und KI. Die Entwicklung erfolgte KI-gestützt mit Claude Code.
+ProcessCheck ist als kompaktes Lern- und Portfolio-Projekt für den praktischen Einstieg in Claude Code entstanden. Zielsetzung, Funktionsumfang, Bewertungslogik und Qualitätsprüfung wurden dabei iterativ festgelegt und überprüft. Claude Code wurde als Unterstützung bei Implementierung, Tests und Überarbeitung eingesetzt; Anforderungen, Entscheidungen und Abnahme der einzelnen Schritte lagen beim Projektverantwortlichen.
