@@ -3,7 +3,12 @@
 import streamlit as st
 
 from example_data import BEISPIEL_PROZESS
-from scoring import berechne_score_aufschluesselung, score_einordnung
+from scoring import (
+    berechne_score_aufschluesselung,
+    erkenne_engpaesse,
+    erstelle_verbesserungsvorschlaege,
+    score_einordnung,
+)
 
 HAEUFIGKEITEN = ["taeglich", "woechentlich", "monatlich", "selten"]
 
@@ -83,6 +88,45 @@ if st.button("Automatisierungspotenzial auswerten"):
             f"- Wiederholbarkeitsteilwert: "
             f"**{aufschluesselung['wiederholbarkeit_teilwert']:.0f}** von 100 Punkten, "
             f"gewichtet mit 20 %"
+        )
+
+        engpaesse = erkenne_engpaesse(
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=(wiederkehrend == "Ja"),
+            manueller_jahresaufwand_stunden=aufschluesselung[
+                "manueller_jahresaufwand_stunden"
+            ],
+        )
+
+        st.subheader("Erkannte Engpässe")
+        if engpaesse:
+            for engpass in engpaesse:
+                st.write(f"- **{engpass['titel']}:** {engpass['begruendung']}")
+        else:
+            st.write("Es wurden keine besonderen Engpässe erkannt.")
+
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung=beschreibung,
+            haeufigkeit=haeufigkeit,
+            dauer_minuten=dauer_minuten,
+            manueller_anteil_prozent=manueller_anteil_prozent,
+            wiederkehrend=(wiederkehrend == "Ja"),
+            manueller_jahresaufwand_stunden=aufschluesselung[
+                "manueller_jahresaufwand_stunden"
+            ],
+        )
+
+        st.subheader("Empfohlene nächste Schritte")
+        for vorschlag in vorschlaege:
+            st.markdown(f"**{vorschlag['kategorie']}: {vorschlag['titel']}**")
+            st.write(f"Begründung: {vorschlag['begruendung']}")
+            st.write(f"Nächster Schritt: {vorschlag['naechster_schritt']}")
+            st.divider()
+        st.caption(
+            "Die Vorschläge werden regelbasiert aus den Eingaben abgeleitet und "
+            "ersetzen keine individuelle Beratung."
         )
 
         st.info(

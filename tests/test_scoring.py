@@ -2,7 +2,13 @@
 
 import unittest
 
-from scoring import berechne_score, berechne_score_aufschluesselung, score_einordnung
+from scoring import (
+    berechne_score,
+    berechne_score_aufschluesselung,
+    erkenne_engpaesse,
+    erstelle_verbesserungsvorschlaege,
+    score_einordnung,
+)
 
 
 class TestScoring(unittest.TestCase):
@@ -77,6 +83,87 @@ class TestScoring(unittest.TestCase):
                 manueller_anteil_prozent=-10,
                 wiederkehrend=True,
             )
+
+
+class TestEngpassanalyse(unittest.TestCase):
+    def test_hoher_manueller_aufwand_wird_erkannt(self) -> None:
+        engpaesse = erkenne_engpaesse(
+            haeufigkeit="taeglich",
+            dauer_minuten=15,
+            manueller_anteil_prozent=90,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=60,
+        )
+        titel = [e["titel"] for e in engpaesse]
+        self.assertIn("Hoher manueller Anteil", titel)
+        self.assertIn("Hoher jaehrlicher Zeitaufwand", titel)
+
+    def test_geringe_standardisierung_wird_erkannt(self) -> None:
+        engpaesse = erkenne_engpaesse(
+            haeufigkeit="selten",
+            dauer_minuten=5,
+            manueller_anteil_prozent=10,
+            wiederkehrend=False,
+            manueller_jahresaufwand_stunden=0.3,
+        )
+        titel = [e["titel"] for e in engpaesse]
+        self.assertIn("Geringe Standardisierung", titel)
+
+
+class TestVerbesserungsvorschlaege(unittest.TestCase):
+    def test_ki_vorschlag_bei_dokumentbezogenen_schluesselwoertern(self) -> None:
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung="Eingehende Rechnungen als PDF-Anhang pruefen.",
+            haeufigkeit="woechentlich",
+            dauer_minuten=20,
+            manueller_anteil_prozent=60,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=17,
+        )
+        kategorien = [v["kategorie"] for v in vorschlaege]
+        self.assertIn("KI-Unterstützung", kategorien)
+
+    def test_integrationsvorschlag_bei_manueller_datenuebertragung(self) -> None:
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung="Daten aus dem CRM werden manuell in SAP eingepflegt.",
+            haeufigkeit="woechentlich",
+            dauer_minuten=20,
+            manueller_anteil_prozent=60,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=17,
+        )
+        kategorien = [v["kategorie"] for v in vorschlaege]
+        self.assertIn("Systemintegration", kategorien)
+
+    def test_keine_duplikate_und_maximal_vier_vorschlaege(self) -> None:
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung=(
+                "Rechnungen als PDF-Anhang per E-Mail werden geprueft, Daten "
+                "werden abgeglichen und in SAP eingepflegt."
+            ),
+            haeufigkeit="taeglich",
+            dauer_minuten=45,
+            manueller_anteil_prozent=90,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=180,
+        )
+        self.assertLessEqual(len(vorschlaege), 4)
+        kategorien = [v["kategorie"] for v in vorschlaege]
+        self.assertEqual(len(kategorien), len(set(kategorien)))
+
+    def test_sinnvolle_rueckmeldung_bei_geringem_potenzial(self) -> None:
+        vorschlaege = erstelle_verbesserungsvorschlaege(
+            beschreibung="Gelegentliche Rueckfrage per Telefon klaeren.",
+            haeufigkeit="selten",
+            dauer_minuten=5,
+            manueller_anteil_prozent=10,
+            wiederkehrend=True,
+            manueller_jahresaufwand_stunden=0.3,
+        )
+        self.assertGreaterEqual(len(vorschlaege), 2)
+        self.assertLessEqual(len(vorschlaege), 4)
+        kategorien = [v["kategorie"] for v in vorschlaege]
+        self.assertEqual(len(kategorien), len(set(kategorien)))
 
 
 if __name__ == "__main__":
