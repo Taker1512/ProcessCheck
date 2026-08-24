@@ -108,8 +108,14 @@ HAEUFIGKEIT_ANZEIGE: dict[str, str] = {
 
 
 def formatiere_dezimalzahl(wert: float) -> str:
-    """Formatiert eine Zahl mit maximal einer Nachkommastelle und Komma (de)."""
-    return f"{wert:.1f}".replace(".", ",")
+    """Formatiert eine Zahl mit maximal einer Nachkommastelle und Komma (de).
+
+    Ganzzahlige Werte werden ohne Nachkommastelle dargestellt (z. B. 15,0 -> 15).
+    """
+    gerundet = round(wert, 1)
+    if gerundet == int(gerundet):
+        return str(int(gerundet))
+    return f"{gerundet:.1f}".replace(".", ",")
 
 
 def formatiere_haeufigkeit(haeufigkeit: str) -> str:

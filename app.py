@@ -16,7 +16,7 @@ from scoring import (
 
 HAEUFIGKEITEN = ["taeglich", "woechentlich", "monatlich", "selten"]
 
-st.set_page_config(page_title="ProcessCheck", page_icon="✅")
+st.set_page_config(page_title="ProcessCheck", page_icon="✅", layout="centered")
 
 st.title("ProcessCheck")
 st.write(

@@ -93,7 +93,11 @@ class TestFormatiereDezimalzahl(unittest.TestCase):
     def test_deutsche_dezimalformatierung(self) -> None:
         self.assertEqual(formatiere_dezimalzahl(62.5), "62,5")
         self.assertEqual(formatiere_dezimalzahl(56.25), "56,2")
-        self.assertEqual(formatiere_dezimalzahl(0), "0,0")
+
+    def test_ganzzahlige_werte_ohne_nachkommastelle(self) -> None:
+        self.assertEqual(formatiere_dezimalzahl(15.0), "15")
+        self.assertEqual(formatiere_dezimalzahl(90.0), "90")
+        self.assertEqual(formatiere_dezimalzahl(0), "0")
 
 
 class TestFormatiereHaeufigkeit(unittest.TestCase):
